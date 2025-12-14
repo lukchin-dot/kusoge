@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大学生シミュレーター（くそ）</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .status {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+    .status p {
+      margin: 6px 0;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 6px 0;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #222;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover {
+      opacity: 0.85;
+    }
+    #log {
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      height: 150px;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+    .ending {
+      background: #000;
+      color: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<h1>大学生シミュレーター（くそ）</h1>
+
+<div class="status">
+  <p>📚 単位：<span id="credit"></span></p>
+  <p>🧠 精神力：<span id="mind"></span></p>
+  <p>🤝 社会的信用：<span id="trust"></span></p>
+  <p>📅 日数：<span id="day"></span></p>
+</div>
+
+<button onclick="attendClass()">授業に出る</button>
+<button onclick="sleep()">寝る</button>
+<button onclick="think()">思想に浸る</button>
+<button onclick="work()">バイトする</button>
+
+<h3>ログ</h3>
+<div id="log"></div>
+
+<div id="ending"></div>
+
+<script>
+  let player = {
+    credit: 30,
+    mind: 50,
+    trust: 50,
+    day: 1,
+    awakened: false,
+    alive: true
+  };
+
+  function updateUI() {
+    document.getElementById("credit").innerText = player.credit;
+    document.getElementById("mind").innerText = player.mind;
+    document.getElementById("trust").innerText = player.trust;
+    document.getElementById("day").innerText = player.day;
+  }
+
+  function log(message) {
+    const logDiv = document.getElementById("log");
+    logDiv.innerHTML = `Day ${player.day}: ${message}<br>` + logDiv.innerHTML;
+  }
+
+  function nextDay() {
+    player.day++;
+  }
+
+  function randomEvent(probability, message) {
+    if (Math.random() < probability) {
+      log(message);
+      return true;
+    }
+    return false;
+  }
+
+  function attendClass() {
+    if (!player.alive) return;
+    player.credit += 1;
+    player.mind -= 5;
+    log("授業に出た。理解したとは言っていない。");
+    randomEvent(0.3, "何も理解できなかった。");
+    endTurn();
+  }
+
+  function sleep() {
+    if (!player.alive) return;
+    player.mind += 10;
+    player.credit -= 2;
+    log("よく寝た。授業は消えた。");
+    endTurn();
+  }
+
+  function think() {
+    if (!player.alive) return;
+    player.mind += 5;
+    player.trust -= 10;
+    log("考えすぎた。少し楽になった気がする。");
+    if (!player.awakened && Math.random() < 0.1) {
+      player.awakened = true;
+      log("何かに気づいた気がした。");
+    }
+    endTurn();
+  }
+
+  function work() {
+    if (!player.alive) return;
+    player.trust += 5;
+    player.mind -= 10;
+    log("働いた。誰かの役には立った。");
+    randomEvent(0.2, "これを続けて何になるのか分からなくなった。");
+    endTurn();
+  }
+
+  function endTurn() {
+    nextDay();
+    checkEnding();
+    updateUI();
+  }
+
+  function checkEnding() {
+    if (player.credit <= 0) {
+      endGame("留年", "単位が尽きた。時間だけが残った。");
+    } else if (player.mind <= 0) {
+      endGame("燃え尽き", "何も感じなくなった。");
+    } else if (player.trust <= 0) {
+      endGame("社会的消滅", "誰からも期待されなくなった。");
+    } else if (player.awakened && player.day > 30) {
+      endGame("覚醒", "答えは出なかったが、問いは残った。");
+    }
+  }
+
+  function endGame(title, message) {
+    player.alive = false;
+    document.getElementById("ending").innerHTML = `
+      <div class="ending">
+        <h2>${title}</h2>
+        <p>${message}</p>
+        <button onclick="location.reload()">最初からやり直す</button>
+      </div>
+    `;
+  }
+
+  updateUI();
+</script>
+
+</body>
+</html>
